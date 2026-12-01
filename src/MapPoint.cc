@@ -101,7 +101,7 @@ MapPoint::MapPoint(const Eigen::Vector3f &Pos, Map* pMap, Frame* pFrame, const i
     const float dist = PC.norm();
     const int level = (pFrame -> Nleft == -1) ? pFrame->mvKeysUn[idxF].octave
                                               : (idxF < pFrame -> Nleft) ? pFrame->mvKeys[idxF].octave
-                                                                         : pFrame -> mvKeysRight[idxF].octave;
+                                                                         : pFrame -> mvKeysRight[idxF - pFrame -> Nleft].octave;
     const float levelScaleFactor =  pFrame->mvScaleFactors[level];
     const int nLevels = pFrame->mnScaleLevels;
 
