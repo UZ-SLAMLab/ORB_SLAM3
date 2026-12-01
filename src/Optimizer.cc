@@ -3644,7 +3644,7 @@ void Optimizer::LocalBundleAdjustment(KeyFrame* pMainKF,vector<KeyFrame*> vpAdju
         for(map<KeyFrame*,tuple<int,int>>::const_iterator mit=observations.begin(); mit!=observations.end(); mit++)
         {
             KeyFrame* pKF = mit->first;
-            if(pKF->isBad() || pKF->mnId>maxKFid || pKF->mnBALocalForMerge != pMainKF->mnId || !pKF->GetMapPoint(get<0>(mit->second)))
+            if(pKF->isBad() || pKF->mnId>maxKFid || pKF->mnBALocalForMerge != pMainKF->mnId || get<0>(mit->second) == -1 || !pKF->GetMapPoint(get<0>(mit->second)))
                 continue;
 
             nEdges++;
@@ -4315,7 +4315,7 @@ void Optimizer::MergeInertialBA(KeyFrame* pCurrKF, KeyFrame* pMergeKF, bool *pbS
             if(optimizer.vertex(id)==NULL || optimizer.vertex(pKFi->mnId)==NULL)
                 continue;
 
-            if(!pKFi->isBad())
+            if(!pKFi->isBad() && get<0>(mit->second) != -1)
             {
                 const cv::KeyPoint &kpUn = pKFi->mvKeysUn[get<0>(mit->second)];
 
