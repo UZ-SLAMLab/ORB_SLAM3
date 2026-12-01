@@ -1269,7 +1269,7 @@ namespace ORB_SLAM3
                 if(kpLevel<nPredictedLevel-1 || kpLevel>nPredictedLevel)
                     continue;
 
-                if(pKF->mvuRight[idx]>=0)
+                if(!bRight && pKF->mvuRight[idx]>=0)
                 {
                     // Check reprojection error in stereo
                     const float &kpx = kp.pt.x;
