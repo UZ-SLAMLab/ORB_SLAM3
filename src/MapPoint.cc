@@ -101,7 +101,7 @@ MapPoint::MapPoint(const Eigen::Vector3f &Pos, Map* pMap, Frame* pFrame, const i
     const float dist = PC.norm();
     const int level = (pFrame -> Nleft == -1) ? pFrame->mvKeysUn[idxF].octave
                                               : (idxF < pFrame -> Nleft) ? pFrame->mvKeys[idxF].octave
-                                                                         : pFrame -> mvKeysRight[idxF].octave;
+                                                                         : pFrame -> mvKeysRight[idxF - pFrame -> Nleft].octave;
     const float levelScaleFactor =  pFrame->mvScaleFactors[level];
     const int nLevels = pFrame->mnScaleLevels;
 
@@ -465,11 +465,12 @@ void MapPoint::UpdateNormalAndDepth()
         }
     }
 
-    Eigen::Vector3f PC = Pos - pRefKF->GetCameraCenter();
-    const float dist = PC.norm();
-
     tuple<int ,int> indexes = observations[pRefKF];
     int leftIndex = get<0>(indexes), rightIndex = get<1>(indexes);
+
+    Eigen::Vector3f PC = Pos - ((pRefKF->NLeft != -1 && leftIndex == -1) ? pRefKF->GetRightCameraCenter()
+                                                                          : pRefKF->GetCameraCenter());
+    const float dist = PC.norm();
     int level;
     if(pRefKF -> NLeft == -1){
         level = pRefKF->mvKeysUn[leftIndex].octave;
