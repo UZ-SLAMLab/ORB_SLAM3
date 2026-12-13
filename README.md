@@ -229,7 +229,7 @@ Once ORB-SLAM3 has loaded the vocabulary, press space in the rosbag tab.
   ```
 
 # 8. Running time analysis
-A flag in `include\Config.h` activates time measurements. It is necessary to uncomment the line `#define REGISTER_TIMES` to obtain the time stats of one execution which is shown at the terminal and stored in a text file(`ExecTimeMean.txt`).
+To measure execution times, uncomment `#define REGISTER_TIMES` in [include/Settings.h](include/Settings.h) and rebuild ORB-SLAM3. After a run, the timing summary is printed to the terminal and saved in `ExecMean.txt`.
 
 # 9. Calibration
 You can find a tutorial for visual-inertial calibration and a detailed description of the contents of valid configuration files at  `Calibration_Tutorial.pdf`
