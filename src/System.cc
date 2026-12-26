@@ -22,6 +22,7 @@
 #include "Converter.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <thread>
 #include <pangolin/pangolin.h>
 #include <iomanip>
@@ -351,6 +352,12 @@ Sophus::SE3f System::TrackRGBD(const cv::Mat &im, const cv::Mat &depthmap, const
             cv::Mat depth;
             depthmap.convertTo(depth,CV_32F);
             imDepthToFeed.convertTo(imDepthToFeed,CV_32F);
+            // An empty neighboring block marks the boundary of depth coverage.
+            cv::Mat validDepth = (depth > 0) & (depth < std::numeric_limits<float>::infinity());
+            cv::Mat supported;
+            cv::resize(validDepth,supported,imDepthToFeed.size(),0,0,cv::INTER_AREA);
+            cv::erode(supported,supported,cv::Mat());
+
             for(int y = 0; y < imDepthToFeed.rows; ++y)
             {
                 const float* top = depth.ptr<float>(2*y);
@@ -366,6 +373,13 @@ Sophus::SE3f System::TrackRGBD(const cv::Mat &im, const cv::Mat &depthmap, const
 
                     if(n == 4)
                         continue;
+
+                    // With two returns at a boundary, avoid choosing a side.
+                    if(n == 2 && !supported.at<unsigned char>(y,x))
+                    {
+                        out[x] = 0;
+                        continue;
+                    }
 
                     // Lower median favors the foreground in a tie.
                     std::sort(valid,valid+n);
